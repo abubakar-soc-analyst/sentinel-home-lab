@@ -1,4 +1,96 @@
+// Microsoft Sentinel lab queries (table: SecurityEvent)
+// All queries are tested in my lab
+
+// 1. Which event IDs does my lab collect?
+SecurityEvent
+| summarize Count = count() by EventID, Activity
+| order by Count desc
+
+// 2. Failed logons by account and host (T1110)
 SecurityEvent
 | where EventID == 4625
-| project TimeGenerated, Account, Computer, Activity
+| summarize FailedCount = count() by Account, Computer
+| order by FailedCount desc
+
+// 3. Brute force: 5 or more failures in 5 minutes (T1110)
+SecurityEvent
+| where EventID == 4625
+| summarize FailedCount = count() by Account, Computer, bin(TimeGenerated, 5m)
+| where FailedCount >= 5
+
+// 4. Successful logon after many failures (possible password guessing success, T1110)
+let failures = SecurityEvent
+| where EventID == 4625
+| summarize FailedCount = count(), LastFailure = max(TimeGenerated) by Account, Computer
+| where FailedCount >= 5;
+SecurityEvent
+| where EventID == 4624
+| join kind=inner failures on Account, Computer
+| where TimeGenerated > LastFailure and TimeGenerated < LastFailure + 30m
+| project SuccessTime = TimeGenerated, Account, Computer, LogonType, FailedCount
+
+// 5. Failed logons by logon type (3 = network, 10 = remote desktop)
+SecurityEvent
+| where EventID == 4625
+| summarize Count = count() by LogonType, Account
+| order by Count desc
+
+// 6. Failed logons over time (chart)
+SecurityEvent
+| where EventID == 4625
+| summarize Failures = count() by bin(TimeGenerated, 1h)
+| render timechart
+
+// 7. New local user account created (T1136.001)
+SecurityEvent
+| where EventID == 4720
+| project TimeGenerated, Computer, SubjectAccount, TargetAccount
+
+// 8. User added to a local group, such as Administrators (T1098)
+SecurityEvent
+| where EventID == 4732
+| project TimeGenerated, Computer, SubjectAccount, MemberName, TargetUserName
+
+// 9. Security log cleared (T1070.001)
+SecurityEvent
+| where EventID == 1102
+| project TimeGenerated, Computer, Account
+
+// 10. Successful logons by logon type (2 = local, 3 = network, 10 = remote desktop)
+SecurityEvent
+| where EventID == 4624
+| summarize Count = count() by LogonType, Account
+| order by Count desc
+
+// 11. Account lockout (T1110)
+SecurityEvent
+| where EventID == 4740
+| project TimeGenerated, Computer, TargetAccount, Activity
+
+// 12. Special privileges assigned at logon (admin-level logon)
+SecurityEvent
+| where EventID == 4672
+| summarize Count = count() by Account, Computer
+| order by Count desc
+
+// 13. Logon with explicit credentials (possible lateral movement, T1078)
+SecurityEvent
+| where EventID == 4648
+| project TimeGenerated, Computer, Account, TargetAccount, Process
+
+// 14. New process created (T1059). Needs process auditing turned on.
+SecurityEvent
+| where EventID == 4688
+| project TimeGenerated, Computer, Account, NewProcessName, CommandLine
 | order by TimeGenerated desc
+
+// 15. Suspicious process names (PowerShell, cmd, certutil, mshta)
+SecurityEvent
+| where EventID == 4688
+| where NewProcessName has_any ("powershell", "cmd.exe", "certutil", "mshta")
+| project TimeGenerated, Computer, Account, NewProcessName, CommandLine
+
+// 16. New service installed (T1543.003)
+SecurityEvent
+| where EventID == 4697
+| project TimeGenerated, Computer, SubjectAccount, ServiceName, ServiceFileName
