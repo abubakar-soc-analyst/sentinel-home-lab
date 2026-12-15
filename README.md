@@ -19,12 +19,12 @@ Windows Security Events via AMA is connected through the rule `dcr-soc-windows-s
 ## 3. Data collection rule
 The rule collects Windows security logs from 1 connected machine.
 
-<img src="images/03-data-collection-rule.png" width="800" alt="Data collection rule">
+<img src="images/03-data-collection-rule.PNG" width="800" alt="Data collection rule">
 
 ## 4. KQL: failed logons
 The query found 60 failed logon events (Event ID 4625). I made these myself by typing wrong passwords on my own lab machine.
 
-<img src="images/04-kql-failed-logons.png" width="800" alt="KQL results">
+<img src="images/04-kql-failed-logons.PNG" width="800" alt="KQL results">
 
 ## Tools
 Microsoft Azure, Microsoft Sentinel, Log Analytics, Azure Arc, Data Collection Rules, KQL
