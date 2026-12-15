@@ -43,4 +43,4 @@ Only the Event ID 4625 queries are tested on my lab. The other queries are writt
 - Build the same detection in a Wazuh lab
 
 ## Contact
-Abu Bakar | New Delhi | abubakar.er.jmi@gmail.com | [LinkedIn](https://www.linkedin.com/in/abubakar-soc-analyst) | [website](https://abubakar-soc.vercel.app/)
+Abu Bakar | New Delhi | [Email](abubakar.er.jmi@gmail.com) | [LinkedIn](https://www.linkedin.com/in/abubakar-soc-analyst) | [website](https://abubakar-soc.vercel.app/)
